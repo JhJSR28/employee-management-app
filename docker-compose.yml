@@ -1,0 +1,39 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: employee-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: employee-backend
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      MONGODB_URI: mongodb://mongodb:27017/employee_management
+    depends_on:
+      - mongodb
+    restart: unless-stopped
+
+  mongodb:
+    image: mongo:8.0
+    container_name: employee-mongodb-docker
+    ports:
+      - "27017:27017"
+    volumes:
+      - employee-mongo-data:/data/db
+    restart: unless-stopped
+
+volumes:
+  employee-mongo-data:
+    external: true
+    name: employee-mongo-data
